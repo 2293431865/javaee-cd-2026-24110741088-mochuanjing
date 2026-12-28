@@ -40,13 +40,18 @@ src/main/resources/jdbc.properties      数据库连接配置
 sql/club_system.sql                    建库建表与初始数据脚本
 ```
 
-## 五、默认账号
+## 五、配套文档
+- [需求文档](./需求文档.md)：角色、功能点、业务规则与非功能需求。
+- [架构与数据库文档](./架构与数据库文档.md)：分层架构、接口清单、四表结构与表间关系。
+- [AI 使用日志（AI_LOG）](./AI_LOG.md)：开发各环节的 AI 辅助过程、本人核对与使用边界。
+
+## 六、默认账号
 | 角色   | 账号     | 密码     | 说明           |
 |--------|----------|----------|----------------|
 | 管理员 | admin    | admin123 | 活动管理、审核 |
 | 学生   | student  | 123456   | 张小明         |
 
-## 六、本地开发与启动
+## 七、本地开发与启动
 1. 准备 JDK 11+、Maven 3.8+、Tomcat 9.0.x、MySQL 8.0。
 2. 执行 `sql/club_system.sql` 建库建表，按需修改 `src/main/resources/jdbc.properties` 中的库名、账号、密码。
 3. 构建 WAR（命令行，可选）：
@@ -73,10 +78,10 @@ sql/club_system.sql                    建库建表与初始数据脚本
 ### 方式 B：外部 Tomcat 9 部署 WAR
 将 `target/club-sign.war` 放入 Tomcat 9 的 `webapps` 目录，启动 `bin/startup.bat`（Windows）或 `bin/startup.sh`（Linux）。完整命令级步骤见 [DEPLOY.md](./DEPLOY.md)。
 
-## 七、部署方式
+## 八、部署方式
 从零复现部署（环境前提、数据库初始化、启动命令、验证方式、常见故障排查）详见 [DEPLOY.md](./DEPLOY.md)。
 
-## 八、配对部署验证
+## 九、配对部署验证
 > 配对搭档：**吉君豪**；搭档仓库：https://github.com/ShiYuSu01/campus-trade-admin
 >
 > 搭档侧部署记录（摘自搭档仓库 `docs/08-配对部署验证.md`，提交 `04b6a36`）：
@@ -88,7 +93,7 @@ sql/club_system.sql                    建库建表与初始数据脚本
 >
 > 基线备注：搭档项目基于 Jakarta EE 9+ / Tomcat 11 / JDK 17+，与本项目课程基线 JavaEE8 / Tomcat 9 / `javax.*` 不兼容；本项目坚持 JavaEE8 / Tomcat 9 基线，不做包名迁移。
 
-## 九、本人对搭档项目的独立部署验证（实验六实测）
+## 十、本人对搭档项目的独立部署验证（实验六实测）
 > 2026-12-02 本机实测，证据见 `screenshots/partner/`。
 > - 源码：从搭档仓库 main 分支（提交 `35529ee`）以 ZIP 包只读获取，未修改对方源码，也未并入本仓库。
 > - 构建：JDK 21.0.11 + Maven（IDE 内置），`mvn clean package -DskipTests` → BUILD SUCCESS，产物 `campus-trade-admin.war`（约 28.6 MB）。
