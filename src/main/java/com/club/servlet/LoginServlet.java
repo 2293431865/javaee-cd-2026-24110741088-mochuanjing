@@ -47,7 +47,7 @@ public class LoginServlet extends HttpServlet {
             }
             ServletUtil.write(resp, result);
         } catch (BizException e) {
-            ServletUtil.write(resp, ServletUtil.err(e.getMessage()));
+            ServletUtil.fail(resp, e.getMessage(), HttpServletResponse.SC_BAD_REQUEST);
         }
     }
 
