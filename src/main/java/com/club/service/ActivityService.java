@@ -22,6 +22,7 @@ public class ActivityService {
         return activityDao.list();
     }
 
+    /** 按主键查询活动；查询不到返回 null，由调用方判空并转为 BizException。 */
     public Activity findById(int id) {
         return activityDao.findById(id);
     }
