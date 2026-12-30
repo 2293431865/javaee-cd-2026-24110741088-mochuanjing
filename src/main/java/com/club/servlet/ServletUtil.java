@@ -51,4 +51,14 @@ public class ServletUtil {
         o.put("msg", msg);
         return o;
     }
+
+    /** 统一失败响应：设置指定 HTTP 状态码并写出 JSON 错误信息（业务校验失败统一用 400） */
+    public static void fail(HttpServletResponse resp, String msg, int status) throws IOException {
+        resp.setStatus(status);
+        resp.setContentType("application/json;charset=UTF-8");
+        JSONObject o = new JSONObject();
+        o.put("ok", false);
+        o.put("msg", msg);
+        resp.getWriter().write(o.toString());
+    }
 }
