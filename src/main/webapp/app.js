@@ -218,7 +218,7 @@ function renderLogin() {
 /* ===================== 学生端 ===================== */
 function renderStudent() {
   const hash = location.hash;
-  if (hash.startsWith('#/activity/')) return renderStudentDetail(hash.split('/')[2]);
+  if (hash.startsWith('#/activity/')) return renderStudentDetail(hash.split('/')[3]);
   if (hash === '#/my') return renderMyRegistrations();
   return renderStudentHome();
 }
@@ -282,6 +282,7 @@ function renderStudentHome() {
 }
 
 function renderStudentDetail(id) {
+  id = Number(id);
   const a = getActivity(id);
   if (!a) { location.hash = ''; return renderStudentHome(); }
   const cap = countApproved(id);
@@ -919,7 +920,7 @@ async function toggleActivity(id) {
 async function delActivity(id) {
   if (!confirm('确定删除该活动？其报名与签到记录将一并删除。')) return;
   try {
-    const result = await api('/api/activity', 'POST', { action: 'delete', id });
+    const result = await api('/api/activity', 'DELETE', { id });
     if (!result || !result.ok) { toast((result && result.msg) || '删除失败', 'warning'); return; }
     state.activities = state.activities.filter(a => a.id !== id);
     state.registrations = state.registrations.filter(r => r.activityId !== id);
