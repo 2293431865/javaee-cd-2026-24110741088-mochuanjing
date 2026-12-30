@@ -101,3 +101,24 @@ INSERT INTO `checkins`(`activity_id`,`registration_id`,`student_name`,`student_i
 (2,1,'张小明','20240001','2026-03-10 13:30:00'),
 (2,2,'李华','20230012','2026-03-10 13:45:00'),
 (2,5,'陈静','20240078','2026-03-10 18:40:00');
+
+-- =============================================================
+-- 重置为初始状态说明
+-- 本脚本每张表前都有 DROP TABLE IF EXISTS，因此重复执行本脚本即会
+-- 清空并重建全部表、重新写入初始账号与示例数据，等价于“重置到初始状态”。
+--
+-- 方式一（推荐）：直接在 MySQL 客户端/命令行重新执行本整个脚本：
+--   mysql -u root -p club_system < club_system.sql
+--
+-- 方式二：先手动清空数据，再重跑本脚本的 INSERT 初始数据：
+--   先关外键检查，按“子表 -> 主表”顺序清空，避免外键约束报错：
+--   SET FOREIGN_KEY_CHECKS = 0;
+--   TRUNCATE TABLE checkins;
+--   TRUNCATE TABLE registrations;
+--   TRUNCATE TABLE activities;
+--   TRUNCATE TABLE users;
+--   SET FOREIGN_KEY_CHECKS = 1;
+--   然后重新执行本脚本即可恢复初始账号与示例数据。
+--
+-- 注意：重置会清除演示期间产生的报名、签到记录，操作前请确认无需保留。
+-- =============================================================
