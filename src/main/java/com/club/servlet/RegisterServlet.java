@@ -78,7 +78,7 @@ public class RegisterServlet extends HttpServlet {
 
             ServletUtil.write(resp, ServletUtil.err("未知操作: " + action));
         } catch (BizException e) {
-            ServletUtil.write(resp, ServletUtil.err(e.getMessage()));
+            ServletUtil.fail(resp, e.getMessage(), HttpServletResponse.SC_BAD_REQUEST);
         }
     }
 }
