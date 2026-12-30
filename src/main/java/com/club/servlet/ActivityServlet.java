@@ -15,7 +15,7 @@ import java.io.IOException;
 
 /**
  * 活动控制器：活动的新建、编辑、上下架与删除，仅管理员可写操作。
- * 业务规则见 ActivityService。
+ * 新建 / 编辑 / 上下架走 POST；删除按 RESTful 约定走 DELETE。业务规则见 ActivityService。
  */
 @WebServlet("/api/activity")
 public class ActivityServlet extends HttpServlet {
@@ -24,15 +24,14 @@ public class ActivityServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-        JSONObject body = ServletUtil.readBody(req);
-        String action = body.optString("action", "");
-
-        // 写操作统一要求管理员登录
         User user = currentUser(req);
         if (user == null || !"admin".equals(user.getRole())) {
-            ServletUtil.write(resp, ServletUtil.err("仅管理员可管理活动"));
+            ServletUtil.fail(resp, "仅管理员可管理活动", HttpServletResponse.SC_FORBIDDEN);
             return;
         }
+
+        JSONObject body = ServletUtil.readBody(req);
+        String action = body.optString("action", "");
 
         try {
             if ("create".equals(action)) {
@@ -56,13 +55,12 @@ public class ActivityServlet extends HttpServlet {
             if ("update".equals(action)) {
                 int id = body.optInt("id", -1);
                 if (id <= 0) {
-                    ServletUtil.write(resp, ServletUtil.err("参数错误"));
+                    ServletUtil.fail(resp, "参数错误", HttpServletResponse.SC_BAD_REQUEST);
                     return;
                 }
                 Activity exist = activityService.findById(id);
                 if (exist == null) {
-                    ServletUtil.write(resp, ServletUtil.err("活动不存在"));
-                    return;
+                    throw new BizException("活动不存在");
                 }
                 exist.setName(body.optString("name", exist.getName()));
                 exist.setDescription(body.optString("description", exist.getDescription()));
@@ -78,20 +76,40 @@ public class ActivityServlet extends HttpServlet {
                 return;
             }
 
-            if ("delete".equals(action)) {
-                int id = body.optInt("id", -1);
-                if (id <= 0) {
-                    ServletUtil.write(resp, ServletUtil.err("参数错误"));
-                    return;
+            // 删除活动统一由 doDelete 处理（RESTful），POST 不再接收 delete 动作
+            ServletUtil.fail(resp, "未知操作: " + action, HttpServletResponse.SC_BAD_REQUEST);
+        } catch (BizException e) {
+            ServletUtil.fail(resp, e.getMessage(), HttpServletResponse.SC_BAD_REQUEST);
+        }
+    }
+
+    @Override
+    protected void doDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+        User user = currentUser(req);
+        if (user == null || !"admin".equals(user.getRole())) {
+            ServletUtil.fail(resp, "仅管理员可管理活动", HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+        try {
+            JSONObject body = ServletUtil.readBody(req);
+            int id = body.optInt("id", -1);
+            if (id <= 0) {
+                // DELETE 也允许从查询参数携带 id，兼容无请求体的调用
+                String qid = req.getParameter("id");
+                if (qid != null && !qid.trim().isEmpty()) {
+                    id = Integer.parseInt(qid.trim());
                 }
-                activityService.delete(id);
-                ServletUtil.write(resp, ServletUtil.ok());
+            }
+            if (id <= 0) {
+                ServletUtil.fail(resp, "参数错误", HttpServletResponse.SC_BAD_REQUEST);
                 return;
             }
-
-            ServletUtil.write(resp, ServletUtil.err("未知操作: " + action));
+            activityService.delete(id);
+            ServletUtil.write(resp, ServletUtil.ok());
+        } catch (NumberFormatException e) {
+            ServletUtil.fail(resp, "参数错误", HttpServletResponse.SC_BAD_REQUEST);
         } catch (BizException e) {
-            ServletUtil.write(resp, ServletUtil.err(e.getMessage()));
+            ServletUtil.fail(resp, e.getMessage(), HttpServletResponse.SC_BAD_REQUEST);
         }
     }
 
